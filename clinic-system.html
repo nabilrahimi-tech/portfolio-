@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Patient System — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090f;--bg2:#0d1117;--bg3:#131920;--bg4:#18202a;
+  --border:rgba(255,255,255,0.07);
+  --accent:#60a5fa;--accent2:#3b82f6;--accent-dim:rgba(96,165,250,0.1);
+  --text:#e2e8f0;--text-muted:#475569;--text-soft:#94a3b8;
+  --sans:'DM Sans',sans-serif;--serif:'Playfair Display',serif;
+  --radius:10px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh;}
+
+.demo-banner{background:rgba(96,165,250,0.08);border-bottom:1px solid rgba(96,165,250,0.2);padding:10px 24px;text-align:center;font-size:13px;color:var(--accent);letter-spacing:0.02em;}
+.demo-banner strong{font-weight:600;}
+
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:36px;height:36px;background:var(--accent-dim);border:1px solid rgba(96,165,250,0.25);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.logo-text{font-family:var(--serif);font-size:17px;}
+.logo-sub{font-size:11px;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;}
+.badge-live{background:var(--accent-dim);border:1px solid rgba(96,165,250,0.3);color:var(--accent);font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;}
+
+.main{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 97px);}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:24px 0;}
+.nav-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);padding:0 20px;margin-bottom:6px;margin-top:14px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--text-soft);cursor:pointer;transition:background 0.15s,color 0.15s;border-left:2px solid transparent;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);border-left-color:var(--accent);}
+.nav-item span{font-size:15px;}
+
+.content{padding:28px 32px;}
+.page-title{font-family:var(--serif);font-size:24px;font-weight:600;margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--text-muted);margin-bottom:28px;}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+.search-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;font-size:13px;color:var(--text);outline:none;width:260px;font-family:var(--sans);}
+.search-box::placeholder{color:var(--text-muted);}
+.search-box:focus{border-color:rgba(96,165,250,0.4);}
+.btn{background:var(--accent);color:#07090f;font-size:13px;font-weight:500;padding:9px 18px;border-radius:7px;border:none;cursor:pointer;font-family:var(--sans);transition:opacity 0.2s;}
+.btn:hover{opacity:0.85;}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px;}
+.stat-val{font-size:24px;font-weight:600;}
+.stat-val.blue{color:var(--accent);}
+.stat-note{font-size:11px;color:var(--text-muted);margin-top:4px;}
+
+/* PATIENT CARDS GRID */
+.patients-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px;}
+.patient-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;transition:border-color 0.2s;}
+.patient-card:hover{border-color:rgba(96,165,250,0.3);}
+.patient-top{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;flex-shrink:0;}
+.av-blue{background:rgba(96,165,250,0.15);color:var(--accent);}
+.av-green{background:rgba(74,222,128,0.12);color:#4ade80;}
+.av-amber{background:rgba(251,191,36,0.12);color:#fbbf24;}
+.av-pink{background:rgba(244,114,182,0.12);color:#f472b6;}
+.av-purple{background:rgba(167,139,250,0.12);color:#a78bfa;}
+.av-coral{background:rgba(251,146,60,0.12);color:#fb923c;}
+.patient-name{font-size:14px;font-weight:500;}
+.patient-id{font-size:11px;color:var(--text-muted);}
+.patient-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px;}
+.pr-label{color:var(--text-muted);}
+.pr-val{color:var(--text-soft);}
+.patient-status{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;}
+.status.active{background:rgba(96,165,250,0.1);color:var(--accent);}
+.status.scheduled{background:rgba(74,222,128,0.1);color:#4ade80;}
+.status.waiting{background:rgba(251,191,36,0.1);color:#fbbf24;}
+.status.discharged{background:rgba(148,163,184,0.1);color:#94a3b8;}
+.view-btn{font-size:11px;color:var(--text-muted);cursor:pointer;border:1px solid var(--border);padding:3px 10px;border-radius:6px;transition:color 0.15s,border-color 0.15s;}
+.view-btn:hover{color:var(--accent);border-color:rgba(96,165,250,0.4);}
+
+/* UPCOMING TABLE */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card-header{padding:16px 22px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:center;}
+.card-header span{font-size:11px;color:var(--text-muted);font-weight:400;}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);padding:11px 22px;text-align:left;background:var(--bg3);border-bottom:1px solid var(--border);}
+td{padding:12px 22px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg3);}
+.tag{font-size:11px;background:var(--bg3);border:1px solid var(--border);color:var(--text-muted);padding:2px 8px;border-radius:4px;}
+
+@media(max-width:860px){
+  .main{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .patients-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  ⚠️ <strong>Demo Version</strong> — All patient data shown is fictional. This demonstrates the type of system I can build for your clinic. <a href="index%20.html" style="color:var(--accent);margin-left:8px;">← Back to Portfolio</a>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏥</div>
+    <div>
+      <div class="logo-text">MediCore Clinic</div>
+      <div class="logo-sub">Patient Registration System</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-live">● Live Demo</span>
+  </div>
+</header>
+
+<div class="main">
+  <nav class="sidebar">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active"><span>🏠</span> Dashboard</div>
+    <div class="nav-item"><span>👥</span> All Patients</div>
+    <div class="nav-item"><span>📅</span> Appointments</div>
+    <div class="nav-label">Records</div>
+    <div class="nav-item"><span>📋</span> Visit History</div>
+    <div class="nav-item"><span>💊</span> Prescriptions</div>
+    <div class="nav-item"><span>🧪</span> Lab Results</div>
+    <div class="nav-label">Admin</div>
+    <div class="nav-item"><span>📊</span> Reports</div>
+    <div class="nav-item"><span>⚙️</span> Settings</div>
+  </nav>
+
+  <div class="content">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">Patient Dashboard</div>
+        <div class="page-sub">Wednesday, June 25, 2025</div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input class="search-box" type="text" placeholder="Search patient ID or name...">
+        <button class="btn">+ Register Patient</button>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Patients</div>
+        <div class="stat-val blue">1,284</div>
+        <div class="stat-note">↑ 12 registered this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Appointments</div>
+        <div class="stat-val">18</div>
+        <div class="stat-note">6 completed, 12 remaining</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Currently Waiting</div>
+        <div class="stat-val" style="color:#fbbf24;">4</div>
+        <div class="stat-note">Avg wait: 14 min</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Doctors On Duty</div>
+        <div class="stat-val" style="color:#4ade80;">3</div>
+        <div class="stat-note">Dr. Karimi, Ali, Hassan</div>
+      </div>
+    </div>
+
+    <div style="font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:12px;">Today's Patients</div>
+    <div class="patients-grid">
+      <div class="patient-card">
+        <div class="patient-top">
+          <div class="avatar av-blue">AK</div>
+          <div><div class="patient-name">Ahmad Karimi</div><div class="patient-id">PT-20250001 · Male, 34</div></div>
+        </div>
+        <div class="patient-row"><span class="pr-label">Visit reason</span><span class="pr-val">General checkup</span></div>
+        <div class="patient-row"><span class="pr-label">Doctor</span><span class="pr-val">Dr. Hassan Ali</span></div>
+        <div class="patient-row"><span class="pr-label">Appt. time</span><span class="pr-val">09:00 AM</span></div>
+        <div class="patient-status"><span class="status scheduled">● Completed</span><span class="view-btn">View Record</span></div>
+      </div>
+      <div class="patient-card">
+        <div class="patient-top">
+          <div class="avatar av-pink">ZN</div>
+          <div><div class="patient-name">Zainab Noori</div><div class="patient-id">PT-20250082 · Female, 27</div></div>
+        </div>
+        <div class="patient-row"><span class="pr-label">Visit reason</span><span class="pr-val">Follow-up, blood test</span></div>
+        <div class="patient-row"><span class="pr-label">Doctor</span><span class="pr-val">Dr. Sara Karimi</span></div>
+        <div class="patient-row"><span class="pr-label">Appt. time</span><span class="pr-val">10:30 AM</span></div>
+        <div class="patient-status"><span class="status active">● In Progress</span><span class="view-btn">View Record</span></div>
+      </div>
+      <div class="patient-card">
+        <div class="patient-top">
+          <div class="avatar av-amber">MR</div>
+          <div><div class="patient-name">Mohammed Rahimi</div><div class="patient-id">PT-20250155 · Male, 52</div></div>
+        </div>
+        <div class="patient-row"><span class="pr-label">Visit reason</span><span class="pr-val">Chest pain</span></div>
+        <div class="patient-row"><span class="pr-label">Doctor</span><span class="pr-val">Dr. Hassan Ali</span></div>
+        <div class="patient-row"><span class="pr-label">Appt. time</span><span class="pr-val">11:00 AM</span></div>
+        <div class="patient-status"><span class="status waiting">● Waiting</span><span class="view-btn">View Record</span></div>
+      </div>
+      <div class="patient-card">
+        <div class="patient-top">
+          <div class="avatar av-green">FS</div>
+          <div><div class="patient-name">Fatima Safi</div><div class="patient-id">PT-20250203 · Female, 19</div></div>
+        </div>
+        <div class="patient-row"><span class="pr-label">Visit reason</span><span class="pr-val">Vaccination</span></div>
+        <div class="patient-row"><span class="pr-label">Doctor</span><span class="pr-val">Dr. Yusuf Omar</span></div>
+        <div class="patient-row"><span class="pr-label">Appt. time</span><span class="pr-val">01:00 PM</span></div>
+        <div class="patient-status"><span class="status scheduled">● Scheduled</span><span class="view-btn">View Record</span></div>
+      </div>
+      <div class="patient-card">
+        <div class="patient-top">
+          <div class="avatar av-purple">HM</div>
+          <div><div class="patient-name">Hamid Mangal</div><div class="patient-id">PT-20250318 · Male, 45</div></div>
+        </div>
+        <div class="patient-row"><span class="pr-label">Visit reason</span><span class="pr-val">Diabetes review</span></div>
+        <div class="patient-row"><span class="pr-label">Doctor</span><span class="pr-val">Dr. Sara Karimi</span></div>
+        <div class="patient-row"><span class="pr-label">Appt. time</span><span class="pr-val">02:30 PM</span></div>
+        <div class="patient-status"><span class="status scheduled">● Scheduled</span><span class="view-btn">View Record</span></div>
+      </div>
+      <div class="patient-card">
+        <div class="patient-top">
+          <div class="avatar av-coral">LY</div>
+          <div><div class="patient-name">Laila Yusufzai</div><div class="patient-id">PT-20241198 · Female, 60</div></div>
+        </div>
+        <div class="patient-row"><span class="pr-label">Visit reason</span><span class="pr-val">Post-op follow-up</span></div>
+        <div class="patient-row"><span class="pr-label">Doctor</span><span class="pr-val">Dr. Hassan Ali</span></div>
+        <div class="patient-row"><span class="pr-label">Appt. time</span><span class="pr-val">03:30 PM</span></div>
+        <div class="patient-status"><span class="status scheduled">● Scheduled</span><span class="view-btn">View Record</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Upcoming Appointments — Next 3 Days <span>Jun 26 – Jun 28</span></div>
+      <table>
+        <thead>
+          <tr><th>Patient</th><th>Date & Time</th><th>Doctor</th><th>Type</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Reza Ahmadi</td><td>Jun 26 · 09:30 AM</td><td>Dr. Hassan Ali</td><td><span class="tag">Checkup</span></td><td><span class="status scheduled">● Confirmed</span></td></tr>
+          <tr><td>Mariam Sultani</td><td>Jun 26 · 11:00 AM</td><td>Dr. Sara Karimi</td><td><span class="tag">Lab Test</span></td><td><span class="status scheduled">● Confirmed</span></td></tr>
+          <tr><td>Khalid Popal</td><td>Jun 27 · 10:00 AM</td><td>Dr. Yusuf Omar</td><td><span class="tag">Follow-up</span></td><td><span class="status waiting">● Pending</span></td></tr>
+          <tr><td>Nadia Hassan</td><td>Jun 28 · 02:00 PM</td><td>Dr. Hassan Ali</td><td><span class="tag">Consultation</span></td><td><span class="status scheduled">● Confirmed</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>

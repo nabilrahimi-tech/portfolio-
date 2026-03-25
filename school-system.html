@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Management System — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a080f;--bg2:#100d18;--bg3:#171320;--bg4:#1d1828;
+  --border:rgba(255,255,255,0.07);
+  --accent:#a78bfa;--accent2:#8b5cf6;--accent-dim:rgba(167,139,250,0.1);
+  --text:#e9e4f0;--text-muted:#6b6480;--text-soft:#9d95b0;
+  --sans:'DM Sans',sans-serif;--serif:'Playfair Display',serif;
+  --radius:10px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh;}
+
+.demo-banner{background:rgba(167,139,250,0.08);border-bottom:1px solid rgba(167,139,250,0.2);padding:10px 24px;text-align:center;font-size:13px;color:var(--accent);letter-spacing:0.02em;}
+.demo-banner strong{font-weight:600;}
+
+header{background:var(--bg2);border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:12px;}
+.logo-icon{width:36px;height:36px;background:var(--accent-dim);border:1px solid rgba(167,139,250,0.25);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.logo-text{font-family:var(--serif);font-size:17px;}
+.logo-sub{font-size:11px;color:var(--text-muted);letter-spacing:0.06em;text-transform:uppercase;}
+.badge-live{background:var(--accent-dim);border:1px solid rgba(167,139,250,0.3);color:var(--accent);font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;}
+
+.main{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 97px);}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:24px 0;}
+.nav-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);padding:0 20px;margin-bottom:6px;margin-top:14px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;font-size:13px;color:var(--text-soft);cursor:pointer;transition:background 0.15s,color 0.15s;border-left:2px solid transparent;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:var(--accent-dim);color:var(--accent);border-left-color:var(--accent);}
+.nav-item span{font-size:15px;}
+
+.content{padding:28px 32px;overflow-y:auto;}
+
+.top-bar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;}
+.page-title{font-family:var(--serif);font-size:24px;font-weight:600;margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--text-muted);}
+.btn{background:var(--accent);color:#0a080f;font-size:13px;font-weight:500;padding:9px 18px;border-radius:7px;border:none;cursor:pointer;font-family:var(--sans);}
+.btn:hover{opacity:0.85;}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:6px;}
+.stat-val{font-size:24px;font-weight:600;}
+.stat-val.purple{color:var(--accent);}
+.stat-note{font-size:11px;color:var(--text-muted);margin-top:4px;}
+
+/* ATTENDANCE */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.card-header{padding:16px 22px;border-bottom:1px solid var(--border);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:space-between;}
+.card-header span{font-size:11px;color:var(--text-muted);font-weight:400;}
+.card-body{padding:20px 22px;}
+
+/* ATTENDANCE GRID */
+.att-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.att-day-label{font-size:10px;color:var(--text-muted);text-align:center;padding:2px 0;}
+.att-cell{height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;}
+.att-cell.present{background:rgba(167,139,250,0.2);color:var(--accent);}
+.att-cell.absent{background:rgba(239,68,68,0.12);color:#f87171;}
+.att-cell.holiday{background:var(--bg3);color:var(--text-muted);}
+.att-cell.future{background:var(--bg3);color:transparent;}
+.att-legend{display:flex;gap:14px;margin-top:14px;font-size:11px;color:var(--text-muted);}
+.att-legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px;}
+
+/* GRADES */
+.grade-list{display:flex;flex-direction:column;gap:10px;}
+.grade-item{display:flex;align-items:center;gap:12px;}
+.grade-subject{font-size:13px;color:var(--text-soft);width:100px;flex-shrink:0;}
+.grade-bar-bg{flex:1;height:7px;background:var(--bg3);border-radius:4px;overflow:hidden;}
+.grade-bar-fill{height:100%;border-radius:4px;}
+.grade-score{font-size:13px;font-weight:500;width:36px;text-align:right;flex-shrink:0;}
+
+/* STUDENTS TABLE */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:20px;}
+.table-header{padding:16px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.table-header h3{font-size:13px;font-weight:500;}
+.filters{display:flex;gap:8px;}
+.filter-chip{font-size:11px;padding:4px 12px;border-radius:20px;border:1px solid var(--border);color:var(--text-muted);cursor:pointer;transition:all 0.15s;}
+.filter-chip.active{background:var(--accent-dim);border-color:rgba(167,139,250,0.3);color:var(--accent);}
+table{width:100%;border-collapse:collapse;}
+th{font-size:11px;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);padding:11px 22px;text-align:left;background:var(--bg3);border-bottom:1px solid var(--border);}
+td{padding:12px 22px;font-size:13px;border-bottom:1px solid rgba(255,255,255,0.04);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--bg3);}
+.status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;}
+.status.active{background:rgba(74,222,128,0.1);color:#4ade80;}
+.status.warning{background:rgba(251,191,36,0.1);color:#fbbf24;}
+.grade-badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:5px;}
+.gb-a{background:rgba(74,222,128,0.12);color:#4ade80;}
+.gb-b{background:rgba(167,139,250,0.12);color:var(--accent);}
+.gb-c{background:rgba(251,191,36,0.12);color:#fbbf24;}
+.avatar-sm{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;margin-right:8px;vertical-align:middle;}
+
+@media(max-width:860px){
+  .main{grid-template-columns:1fr;}
+  .sidebar{display:none;}
+  .stats-row{grid-template-columns:repeat(2,1fr);}
+  .two-col{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  ⚠️ <strong>Demo Version</strong> — All student data shown is fictional. This demonstrates the type of system I can build for your school. <a href="index%20.html" style="color:var(--accent);margin-left:8px;">← Back to Portfolio</a>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <div class="logo-text">Al-Farabi Academy</div>
+      <div class="logo-sub">Student Management System</div>
+    </div>
+  </div>
+  <span class="badge-live">● Live Demo</span>
+</header>
+
+<div class="main">
+  <nav class="sidebar">
+    <div class="nav-label">Main</div>
+    <div class="nav-item active"><span>🏠</span> Dashboard</div>
+    <div class="nav-item"><span>👥</span> Students</div>
+    <div class="nav-item"><span>📅</span> Attendance</div>
+    <div class="nav-label">Academics</div>
+    <div class="nav-item"><span>📊</span> Grades</div>
+    <div class="nav-item"><span>📚</span> Classes</div>
+    <div class="nav-item"><span>📝</span> Exams</div>
+    <div class="nav-label">Admin</div>
+    <div class="nav-item"><span>✉️</span> Parent Comms</div>
+    <div class="nav-item"><span>📈</span> Reports</div>
+    <div class="nav-item"><span>⚙️</span> Settings</div>
+  </nav>
+
+  <div class="content">
+    <div class="top-bar">
+      <div>
+        <div class="page-title">School Dashboard</div>
+        <div class="page-sub">Academic Year 2024/2025 · Term 3</div>
+      </div>
+      <button class="btn">+ Enroll Student</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-val purple">487</div>
+        <div class="stat-note">↑ 23 enrolled this term</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Today's Attendance</div>
+        <div class="stat-val" style="color:#4ade80;">94.2%</div>
+        <div class="stat-note">461 present · 26 absent</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Active Classes</div>
+        <div class="stat-val">18</div>
+        <div class="stat-note">Grades 1–12</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg. Grade Score</div>
+        <div class="stat-val" style="color:#fbbf24;">76%</div>
+        <div class="stat-note">Up 3% from last term</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header">June Attendance — Class 10B <span>26 students</span></div>
+        <div class="card-body">
+          <div class="att-grid">
+            <div class="att-day-label">M</div><div class="att-day-label">T</div><div class="att-day-label">W</div><div class="att-day-label">T</div><div class="att-day-label">F</div><div class="att-day-label">S</div><div class="att-day-label">S</div>
+            <div class="att-cell holiday">H</div><div class="att-cell holiday">H</div><div class="att-cell holiday">H</div><div class="att-cell holiday">H</div><div class="att-cell present">✓</div><div class="att-cell holiday">—</div><div class="att-cell holiday">—</div>
+            <div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell absent">✗</div><div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell holiday">—</div><div class="att-cell holiday">—</div>
+            <div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell absent">✗</div><div class="att-cell holiday">—</div><div class="att-cell holiday">—</div>
+            <div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell present">✓</div><div class="att-cell holiday">—</div><div class="att-cell holiday">—</div>
+          </div>
+          <div class="att-legend">
+            <span><span class="att-legend-dot" style="background:rgba(167,139,250,0.3)"></span>Present</span>
+            <span><span class="att-legend-dot" style="background:rgba(239,68,68,0.2)"></span>Absent</span>
+            <span><span class="att-legend-dot" style="background:var(--bg3)"></span>Holiday</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">Avg. Grades by Subject <span>Class 10B</span></div>
+        <div class="card-body">
+          <div class="grade-list">
+            <div class="grade-item">
+              <span class="grade-subject">Mathematics</span>
+              <div class="grade-bar-bg"><div class="grade-bar-fill" style="width:82%;background:#a78bfa;"></div></div>
+              <span class="grade-score" style="color:#a78bfa;">82%</span>
+            </div>
+            <div class="grade-item">
+              <span class="grade-subject">Science</span>
+              <div class="grade-bar-bg"><div class="grade-bar-fill" style="width:74%;background:#60a5fa;"></div></div>
+              <span class="grade-score" style="color:#60a5fa;">74%</span>
+            </div>
+            <div class="grade-item">
+              <span class="grade-subject">English</span>
+              <div class="grade-bar-bg"><div class="grade-bar-fill" style="width:88%;background:#4ade80;"></div></div>
+              <span class="grade-score" style="color:#4ade80;">88%</span>
+            </div>
+            <div class="grade-item">
+              <span class="grade-subject">History</span>
+              <div class="grade-bar-bg"><div class="grade-bar-fill" style="width:69%;background:#fbbf24;"></div></div>
+              <span class="grade-score" style="color:#fbbf24;">69%</span>
+            </div>
+            <div class="grade-item">
+              <span class="grade-subject">Computer</span>
+              <div class="grade-bar-bg"><div class="grade-bar-fill" style="width:91%;background:#f472b6;"></div></div>
+              <span class="grade-score" style="color:#f472b6;">91%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <div class="table-header">
+        <h3>Student Records — Class 10B</h3>
+        <div class="filters">
+          <span class="filter-chip active">All</span>
+          <span class="filter-chip">Grade A</span>
+          <span class="filter-chip">At Risk</span>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Student</th><th>ID</th><th>Attendance</th><th>Avg. Grade</th><th>Standing</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="avatar-sm" style="background:rgba(167,139,250,0.15);color:#a78bfa;">KA</span>Khalid Ahmadi</td>
+            <td>STU-10B-001</td><td>98%</td>
+            <td><span class="grade-badge gb-a">A · 91%</span></td>
+            <td><span class="status active">● Good Standing</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar-sm" style="background:rgba(244,114,182,0.12);color:#f472b6;">MN</span>Maryam Noori</td>
+            <td>STU-10B-002</td><td>95%</td>
+            <td><span class="grade-badge gb-a">A · 88%</span></td>
+            <td><span class="status active">● Good Standing</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar-sm" style="background:rgba(96,165,250,0.12);color:#60a5fa;">RK</span>Reza Karimi</td>
+            <td>STU-10B-003</td><td>87%</td>
+            <td><span class="grade-badge gb-b">B · 76%</span></td>
+            <td><span class="status active">● Good Standing</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar-sm" style="background:rgba(251,191,36,0.12);color:#fbbf24;">ZS</span>Zarghona Sultani</td>
+            <td>STU-10B-004</td><td>72%</td>
+            <td><span class="grade-badge gb-c">C · 64%</span></td>
+            <td><span class="status warning">⚠ Needs Attention</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar-sm" style="background:rgba(74,222,128,0.12);color:#4ade80;">HM</span>Hassan Mangal</td>
+            <td>STU-10B-005</td><td>100%</td>
+            <td><span class="grade-badge gb-a">A · 94%</span></td>
+            <td><span class="status active">● Good Standing</span></td>
+          </tr>
+          <tr>
+            <td><span class="avatar-sm" style="background:rgba(251,146,60,0.12);color:#fb923c;">LY</span>Laila Yari</td>
+            <td>STU-10B-006</td><td>90%</td>
+            <td><span class="grade-badge gb-b">B · 79%</span></td>
+            <td><span class="status active">● Good Standing</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
